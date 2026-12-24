@@ -693,6 +693,70 @@
       font-style: normal;
     }
 
+    /* ── PRESENTATION MODAL ──────────────────────────── */
+
+    .deck-modal {
+      position: fixed; inset: 0;
+      background: rgba(13,13,13,0.88);
+      z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+      padding: 24px;
+      opacity: 0; visibility: hidden;
+      transition: opacity var(--transition), visibility var(--transition);
+    }
+
+    .deck-modal.open { opacity: 1; visibility: visible; }
+
+    .deck-modal__box {
+      width: min(1120px, 100%);
+      height: min(88vh, 900px);
+      background: var(--white);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      transform: translateY(12px);
+      transition: transform var(--transition);
+    }
+
+    .deck-modal.open .deck-modal__box { transform: translateY(0); }
+
+    .deck-modal__bar {
+      display: flex; align-items: center; gap: 16px;
+      background: var(--black);
+      padding: 12px 18px;
+    }
+
+    .deck-modal__title {
+      flex: 1;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--white);
+    }
+
+    .deck-modal__open {
+      color: var(--yellow);
+      font-size: 0.8rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .deck-modal__open:hover { text-decoration: underline; }
+
+    .deck-modal__close {
+      background: none; border: none;
+      color: var(--grey-light);
+      font-size: 1.7rem; line-height: 1;
+      cursor: pointer; padding: 0 2px;
+    }
+
+    .deck-modal__close:hover { color: var(--white); }
+
+    .deck-modal__frame { flex: 1; width: 100%; border: 0; }
+
+    body.modal-open { overflow: hidden; }
+
     /* ── BENEFIT CARDS ─────────────────────────────────── */
     .grid-3 {
       display: grid;
@@ -1326,6 +1390,7 @@
       <div>
         <a href="https://academy.continuousimprovement.education/purchase?product_id=6401256&coupon_code=DEMO-OFFER" class="btn btn--primary btn--lg" id="heroCtaBtn" target="_blank" rel="noopener">Enrol Now — Claim 60% Off →</a>
         <p class="hero__urgency mt-2" id="heroUrgency">Offer ends when the timer hits zero</p>
+        <button class="btn btn--outline-light mt-3" id="openDeckBtn" type="button">View the demo presentation</button>
       </div>
     </div>
   </section>
@@ -1361,6 +1426,7 @@
       <div class="problem-banner mt-4">
         <p>Most professionals have been exposed to lean through workshops and online videos. But without <strong>structured training, a real project, and a recognised credential</strong>, the knowledge stays invisible — and so does the career progression that should come with it.</p>
       </div>
+
     </div>
   </section>
 
@@ -1720,6 +1786,18 @@
   </footer>
 
 
+  <!-- ═══ PRESENTATION MODAL ═══════════════════════════ -->
+  <div class="deck-modal" id="deckModal" role="dialog" aria-modal="true" aria-label="Certified Lean Practitioner demo presentation" aria-hidden="true">
+    <div class="deck-modal__box">
+      <div class="deck-modal__bar">
+        <span class="deck-modal__title">Certified Lean Practitioner — Demo Presentation</span>
+        <a class="deck-modal__open" href="lean-practitioner-demo.pdf" target="_blank" rel="noopener">Open in new tab ↗</a>
+        <button class="deck-modal__close" id="deckModalClose" type="button" aria-label="Close presentation viewer">&times;</button>
+      </div>
+      <iframe class="deck-modal__frame" id="deckModalFrame" data-src="lean-practitioner-demo.pdf" title="Certified Lean Practitioner demo presentation"></iframe>
+    </div>
+  </div>
+
   <script>
     // ── MOBILE NAV ──────────────────────────────────────
     const hamburger = document.getElementById('kaHamburger');
@@ -1803,6 +1881,25 @@
       const sm = document.getElementById('sm'); if (sm) sm.textContent = pad(t.m) + 'm';
       const ss = document.getElementById('ss'); if (ss) ss.textContent = pad(t.s) + 's';
     }
+
+    // ── PRESENTATION MODAL ────────────────────────────
+    const deckModal = document.getElementById('deckModal');
+    const deckFrame = document.getElementById('deckModalFrame');
+    function openDeck() {
+      if (!deckFrame.src) deckFrame.src = deckFrame.dataset.src;
+      deckModal.classList.add('open');
+      deckModal.setAttribute('aria-hidden', 'false');
+      document.body.classList.add('modal-open');
+    }
+    function closeDeck() {
+      deckModal.classList.remove('open');
+      deckModal.setAttribute('aria-hidden', 'true');
+      document.body.classList.remove('modal-open');
+    }
+    document.getElementById('openDeckBtn').addEventListener('click', openDeck);
+    document.getElementById('deckModalClose').addEventListener('click', closeDeck);
+    deckModal.addEventListener('click', e => { if (e.target === deckModal) closeDeck(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeDeck(); });
 
     // ── STICKY BAR ON SCROLL ────────────────────────────
     const stickyBar = document.getElementById('stickyBar');
