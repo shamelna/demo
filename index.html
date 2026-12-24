@@ -1318,9 +1318,9 @@
 
       <!-- Expired block (hidden until timer expires) -->
       <div class="expired-block hidden" id="heroExpired">
-        <h3>Special Offer Has Ended</h3>
-        <p>Standard pricing is now in effect. Enrolments are still open.</p>
-        <div class="price-std">$995</div>
+        <h3>Your 48-Hour Window Has Ended</h3>
+        <p>Your demo-attendee rate is still active — enrol before this session's group fills.</p>
+        <div class="price-std">$398</div>
       </div>
 
       <div>
@@ -1663,9 +1663,9 @@
 
       <!-- Final expired block -->
       <div class="expired-block hidden" id="finalExpired" style="margin-bottom:32px;">
-        <h3>Offer Has Ended</h3>
-        <p>Standard pricing is now in effect.</p>
-        <div class="price-std">$995</div>
+        <h3>Your 48-Hour Window Has Ended</h3>
+        <p>Your demo-attendee rate is still active.</p>
+        <div class="price-std">$398</div>
       </div>
 
       <a href="https://academy.continuousimprovement.education/purchase?product_id=6401256&coupon_code=DEMO-OFFER" class="btn btn--primary btn--lg" id="finalCtaBtn" target="_blank" rel="noopener">Enrol Now — Claim 60% Off →</a>
@@ -1736,12 +1736,12 @@
     const STD_URL     = 'https://academy.continuousimprovement.education/p/certified-lean-practitioner-training-bundle';
 
     function initCountdown() {
-      let start = localStorage.getItem(STORAGE_KEY);
-      if (!start) {
-        start = Date.now().toString();
-        localStorage.setItem(STORAGE_KEY, start);
+      let start = parseInt(localStorage.getItem(STORAGE_KEY), 10);
+      if (!Number.isFinite(start) || start <= 0 || start > Date.now()) {
+        start = Date.now();
+        localStorage.setItem(STORAGE_KEY, start.toString());
       }
-      return parseInt(start, 10);
+      return start;
     }
 
     function pad(n) { return n.toString().padStart(2, '0'); }
@@ -1767,23 +1767,23 @@
         const el = document.getElementById(id);
         if (el) el.classList.remove('hidden');
       });
-      // Update CTA buttons to standard URL
+      // CTAs stay on the demo-attendee rate — DEMO-OFFER has no time/spot limit
       ['heroCtaBtn','finalCtaBtn'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.href = STD_URL; el.textContent = 'Enrol Now →'; el.setAttribute('target','_blank'); el.setAttribute('rel','noopener'); }
+        if (el) { el.href = ENROL_URL; el.textContent = 'Enrol at Attendee Rate — $398 →'; el.setAttribute('target','_blank'); el.setAttribute('rel','noopener'); }
       });
       // Update urgency text
       ['heroUrgency','finalUrgency'].forEach(id => {
         const el = document.getElementById(id);
-        if (el) { el.textContent = '✓ Enrol at standard price'; }
+        if (el) { el.textContent = 'Attendee rate still active — enrol now'; }
       });
       // Sticky bar
       const stickyTimer = document.getElementById('stickyTimer');
       const stickyExpired = document.getElementById('stickyExpiredLabel');
       const stickyBtn = document.getElementById('stickyCtaBtn');
       if (stickyTimer) stickyTimer.classList.add('hidden');
-      if (stickyExpired) stickyExpired.classList.remove('hidden');
-      if (stickyBtn) { stickyBtn.href = STD_URL; stickyBtn.textContent = 'Enrol Now →'; stickyBtn.setAttribute('target','_blank'); stickyBtn.setAttribute('rel','noopener'); }
+      if (stickyExpired) { stickyExpired.classList.remove('hidden'); stickyExpired.textContent = 'Attendee rate active'; }
+      if (stickyBtn) { stickyBtn.href = ENROL_URL; stickyBtn.textContent = 'Enrol — $398 →'; stickyBtn.setAttribute('target','_blank'); stickyBtn.setAttribute('rel','noopener'); }
     }
 
     function updateTimers(t) {
