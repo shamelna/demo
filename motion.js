@@ -37,7 +37,7 @@
     function arrow(half, cx, cy, toneIdx, grow) {
       const apexY = cy - half * 1.15;
       const shoulderY = cy - half * 0.15;
-      const neck = half * 0.42;
+      const neck = half * 0.5;
       const baseY = cy + half * 1.05;
       const t = TONES[toneIdx];
 
@@ -80,10 +80,18 @@
         const half = WIDTHS[i] * ease * grow * m * 0.62;
         if (half <= 0.5) continue;
         // once a layer fills the frame, skip it (we're inside it)
-        if (half * 2.4 > Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 2 && i < LAYERS - 1) {
-          // paint the layer's colour so there's no gap behind it
-          const t = TONES[i];
-          ctx.fillStyle = `rgb(${t.join(',')})`;
+        const reach = Math.hypot(Math.max(cx, w - cx), Math.max(cy, h - cy)) * 2;
+        if (half * 2.4 > reach && i < LAYERS - 1) {
+          // being inside layer i means standing on layer i+1's surface —
+          // fill toward the next tone first, then pull toward the final gold
+          // the deeper we go, so the walk always reads as walking into light
+          const over = clamp(((half * 2.4 - reach) / reach) * 2.2);
+          const a = TONES[i], b = TONES[i + 1], g = TONES[LAYERS - 1];
+          const m = a.map((c, k) => {
+            const n = c + (b[k] - c) * Math.min(1, over * 2);
+            return Math.round(n + (g[k] - n) * over * 0.55);
+          });
+          ctx.fillStyle = `rgb(${m.join(',')})`;
           ctx.fillRect(0, 0, w, h);
           continue;
         }
@@ -96,6 +104,7 @@
   function mountGate(root) {
     const canvas = root.querySelector('canvas[data-ascent]');
     const words = root.querySelector('[data-ascent-words]');
+    const hint = root.querySelector('.ascent-hint');
     if (!canvas) return;
     const gate = createGate(canvas, root);
     if (!gate) return;
@@ -140,6 +149,7 @@
         words.style.transform = walk === 0 ? '' : `scale(${(1 + walk * 0.85).toFixed(4)})`;
         words.style.visibility = o === 0 ? 'hidden' : '';
       }
+      if (hint) hint.style.opacity = clamp(1 - walk * 5).toFixed(3);
       if (active) raf = requestAnimationFrame(frame);
       else last = 0;
     }

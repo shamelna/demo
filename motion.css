@@ -4,6 +4,7 @@
 .hero--ascent {
   position: relative;
   display: block;           /* override .hero flex — stage must top-align for sticky */
+  overflow: visible;        /* override .hero overflow:hidden — it breaks position:sticky */
   min-height: 0;
   height: 280vh;            /* scroll runway: the walk through the gate */
   background: var(--black);
